@@ -61,12 +61,23 @@ curllm-feedback = "curllm_core.cli.feedback:main"
 curllm-mcp = "curllm_mcp.server:main"
 
 [tool.setuptools]
-# Install non-Python CLI script and top-level modules
 script-files = ["curllm"]
-py-modules = ["curllm_server", "bql_parser", "curllm_web"]
+include-package-data = false
 
 [tool.setuptools.packages.find]
-include = ["curllm_core*", "curllm_logs*", "curllm_mcp*", "functions*"]
+include = [
+  "bql", "bql.*", "captcha", "captcha.*",
+  "curllm_core", "curllm_core.*", "curllm_logs", "curllm_logs.*",
+  "curllm_mcp", "curllm_mcp.*", "curllm_server", "curllm_server.*",
+  "curllm_web", "curllm_web.*", "forms", "forms.*",
+  "functions", "functions.*", "pricing", "pricing.*",
+]
+exclude = ["*.tests", "*.tests.*"]
+
+[tool.setuptools.package-data]
+curllm_core = ["tools/*/*.json"]
+functions = ["js/*.js"]
+pricing = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 addopts = "-p wellmanifest_governance"

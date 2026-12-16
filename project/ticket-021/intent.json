@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-021",
+  "summary": "Track the Planfile completion queue configuration",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-021/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".planfile/integrations.oql.planfile.yaml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ee98c9cea180acfaa560711e64a770e79aa00302",
+    "targetBranch": "main",
+    "outcome": "Track the repository binding and enable Planfile to queue future GitHub completions.",
+    "nonGoals": [
+      "No service activation, credential access, release publication or change to protected checks."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Track the existing public configuration after reconciling historical tickets in the local store. Let the existing retry worker manage delivery.",
+      "components": [
+        {
+          "name": "integration",
+          "paths": [
+            ".planfile/integrations.oql.planfile.yaml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the isolated change and rerun repository validation."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check",
+          "planfile sync retry --dry-run --max-tickets 100"
+        ],
+        "evidence": "project/ticket-021/README.md"
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+integrations:
+  github:
+    repo: autogrammar/curllm
+    sync:
+      enqueue_on_done: true

@@ -1,0 +1,53 @@
+{
+  "schema": "poa.process/v1",
+  "process_ref": "poa://curllm/process/wheel-parity/v1",
+  "title": "Verify the curllm wheel against tracked runtime files",
+  "owner": "service:curllm",
+  "input_schema_ref": "schema://curllm/wheel/request/v1",
+  "output_schema_ref": "schema://curllm/wheel/result/v1",
+  "policy_refs": [
+    "policy://curllm/packaging/tracked-files/v1"
+  ],
+  "steps": [
+    {
+      "id": "inventory",
+      "capability_ref": "capability://curllm/wheel/inventory/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [],
+      "requires_approval": false,
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://curllm/wheel/inventory/v1",
+          "expectation_schema_ref": "schema://curllm/wheel/inventory/v1"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "capability_ref": "capability://curllm/wheel/compare/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [
+        "inventory"
+      ],
+      "requires_approval": false,
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://curllm/wheel/compare/v1",
+          "expectation_schema_ref": "schema://curllm/wheel/compare/v1"
+        }
+      ]
+    }
+  ]
+}

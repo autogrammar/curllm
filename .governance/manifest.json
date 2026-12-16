@@ -45,7 +45,12 @@
           "curllm_core/**",
           "curllm_mcp/**",
           "curllm_server/**",
-          "functions/**"
+          "functions/**",
+          "curllm_web/**",
+          "forms/**",
+          "pricing/**",
+          "bql/**",
+          "curllm_logs/**"
         ]
       },
       "governance": {
@@ -119,7 +124,9 @@
           "events/**",
           "error/**",
           "models/**",
-          "proto/**"
+          "proto/**",
+          "errors/**",
+          ".planfile/integrations.oql.planfile.yaml"
         ]
       },
       "interfaces": {

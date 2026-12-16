@@ -1,0 +1,76 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-018",
+  "summary": "Define curllm package validation process and assign missing integration paths",
+  "workstream": "governance",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-018/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".gitignore",
+    ".governance/manifest.json",
+    ".governance/poa.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "245c23a17474309e01074f113b286e137e838553",
+    "targetBranch": "main",
+    "outcome": "Describe read-only verification of the built curllm wheel and assign previously unmapped integration files to the appropriate workstreams.",
+    "nonGoals": [
+      "No service activation, credential access, release publication or change to protected checks."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Use a consumer-owned two-step verification model for operations/check_wheel.py. Assign errors and the GitHub binding to integration and missing source trees to application. Preserve all managed digests and approval rules.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".gitignore",
+            ".governance/manifest.json",
+            ".governance/poa.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the isolated change and rerun repository validation."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python operations/check_wheel.py dist/*.whl",
+          "python -m pytest -q tests/test_lazy_init.py"
+        ],
+        "evidence": "project/ticket-018/README.md"
+      }
+    ]
+  }
+}

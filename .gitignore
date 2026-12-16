@@ -373,7 +373,9 @@ __marimo__/
 .benchmarks/
 .code2llm_cache/
 .github/
-.planfile/
+!/.planfile/
+/.planfile/*
+!/.planfile/integrations.oql.planfile.yaml
 .projektor/
 
 # koru runtime artefacts (generated)

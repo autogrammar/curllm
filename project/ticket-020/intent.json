@@ -1,0 +1,77 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Document curllm wheel parity failures in the Logs diagnostic catalog",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "errors/README.md",
+    "errors/catalog.json",
+    "errors/codes/CURLLM-PACKAGE-001.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "76e8675c2057c6647d220c262eb7b41f620a5a63",
+    "targetBranch": "main",
+    "outcome": "Document how to resolve wheel parity failures.",
+    "nonGoals": [
+      "No service activation, credential access, release publication or change to protected checks."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Map the existing distribution parity failure to a consumer error code. Keep runtime output and publication controls unchanged.",
+      "components": [
+        {
+          "name": "integration",
+          "paths": [
+            "errors/README.md",
+            "errors/catalog.json",
+            "errors/codes/CURLLM-PACKAGE-001.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the isolated change and rerun repository validation."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m build --wheel",
+          "python operations/check_wheel.py dist/*.whl",
+          "wellman check"
+        ],
+        "evidence": "project/ticket-020/README.md"
+      }
+    ]
+  }
+}

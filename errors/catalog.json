@@ -1,0 +1,9 @@
+{
+  "schema": "wellmanifest.logs/adopter-error-catalog/v1",
+  "namespace": "CURLLM",
+  "contractSha256": "72e16ac823359879e01722e1e3e7017f50524c8cdf54e8eaec9d8802bc804e36",
+  "errorsDirectory": "codes",
+  "diagnosticCodes": [
+    "CURLLM-PACKAGE-001"
+  ]
+}

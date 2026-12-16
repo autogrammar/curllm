@@ -1,0 +1,77 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Restore curllm wheel package discovery and verify runtime files",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/check_wheel.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "64c20c16f46c37f2700ffd49b369edd6511cf0b6",
+    "targetBranch": "main",
+    "outcome": "Restore curllm wheel package discovery and verify runtime files",
+    "nonGoals": [
+      "No service activation, package release, CDP edit or web UI redesign."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Discover explicit package trees, include runtime assets by type and check the archive against the independent source inventory.",
+      "components": [
+        {
+          "name": "packaging",
+          "paths": [
+            "operations/check_wheel.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Install the existing web and server packages and four omitted runtime package trees."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the packaging changes and rebuild from the previous source revision."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m build --no-isolation",
+          "python operations/check_wheel.py dist/*.whl",
+          "python -m pytest -q tests/test_lazy_init.py"
+        ],
+        "evidence": "project/ticket-017/README.md"
+      }
+    ]
+  }
+}

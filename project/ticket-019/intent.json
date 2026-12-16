@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Reduce curllm-web startup work and restore the missing index response",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "curllm_web/__init__.py",
+    "curllm_web/main.py",
+    "curllm_web/routes/main.py",
+    "tests/test_web_startup.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "bce6f41dcd788407dcb3fae29f8f32e03920a7dd",
+    "targetBranch": "main",
+    "outcome": "Keep CLI help independent of web server imports and provide a read-only landing page when the index template is absent.",
+    "nonGoals": [
+      "No service activation, credential access, release publication or change to protected checks."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Defer the server imports until a command needs them and select a minimal read-only page only when the index template cannot be loaded.",
+      "components": [
+        {
+          "name": "application",
+          "paths": [
+            "curllm_web/__init__.py",
+            "curllm_web/main.py",
+            "curllm_web/routes/main.py",
+            "tests/test_web_startup.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "single-state",
+        "states": [
+          "error"
+        ],
+        "evidence": [
+          "tests/test_web_startup.py"
+        ]
+      },
+      "rollback": "Revert the isolated change and rerun repository validation."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_web_startup.py tests/test_lazy_init.py",
+          "python operations/check_wheel.py dist/*.whl"
+        ],
+        "evidence": "project/ticket-019/README.md"
+      }
+    ]
+  }
+}

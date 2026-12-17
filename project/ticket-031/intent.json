@@ -87,6 +87,11 @@
         ],
         "evidence": "project/ticket-031/README.md"
       }
-    ]
+    ],
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": "fcbb13e0ae04c688d825d5a87e2d2721dfab483d",
+      "toRevision": "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
+    }
   }
 }

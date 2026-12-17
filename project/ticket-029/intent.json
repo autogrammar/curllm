@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-029",
+  "summary": "Split analyze_deps main into report sections (STARTER-007)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-029/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "scripts/analyze_deps.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a8030d9515dc5f2f04653116d4acdffbf825e843",
+    "targetBranch": "main",
+    "outcome": "scripts/analyze_deps.py main() is split into report-section helpers (CC 17 -> below 6), with byte-identical output (STARTER-007).",
+    "nonGoals": [
+      "No change to the analysis heuristics or the report text.",
+      "No new dependency."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extract one helper per printed report section and one collector for curllm_core statistics; main() only orchestrates them.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            "scripts/analyze_deps.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert scripts/analyze_deps.py to the parent commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 scripts/analyze_deps.py"
+        ],
+        "evidence": "project/ticket-029/README.md"
+      }
+    ]
+  }
+}

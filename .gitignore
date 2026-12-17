@@ -390,6 +390,8 @@ __marimo__/
 !.aider.conf.yml
 !scripts/
 !scripts/**
+# Python bytecode under scripts/ (re-included by !scripts/** above)
+scripts/**/__pycache__/
 !project/
 !project/**
 !.subactor/

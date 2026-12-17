@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-030",
+  "summary": "Export the orchestrator's own result and config classes from orchestration (STARTER-030)",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-030/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "curllm_core/orchestration/models.py",
+    "tests/test_orchestration_exports.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a8030d9515dc5f2f04653116d4acdffbf825e843",
+    "targetBranch": "main",
+    "outcome": "curllm_core.orchestration exports the same StepResult, OrchestratorResult and OrchestratorConfig classes the Orchestrator uses, so results pass isinstance checks and the public config resolves its directories at runtime (STARTER-030).",
+    "nonGoals": [
+      "Other same-name classes from STARTER-004 are distinct implementations and stay.",
+      "No change to Orchestrator behaviour."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the orchestrator/ definitions as the single source; models.py re-exports them.",
+      "components": [
+        {
+          "name": "application",
+          "paths": [
+            "curllm_core/orchestration/models.py",
+            "tests/test_orchestration_exports.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert curllm_core/orchestration/models.py to the parent commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q tests/test_orchestration_exports.py"
+        ],
+        "evidence": "project/ticket-030/README.md"
+      }
+    ]
+  }
+}

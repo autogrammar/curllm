@@ -5,7 +5,6 @@ PATH satisfies the model check, so no real service is started or required.
 """
 import json
 import os
-import shutil
 import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,10 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "curllm"
 MODEL = "test-model:1b"
 
-pytestmark = pytest.mark.skipif(
-    shutil.which("jq") is None or shutil.which("curl") is None,
-    reason="the shell CLI requires curl and jq",
-)
 
 CURLLM_HEALTH = (200, {"status": "healthy", "model": MODEL, "ollama_host": "x", "version": "1.0.0"})
 FOREIGN_404 = (404, {"detail": "Not Found"})

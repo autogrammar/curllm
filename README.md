@@ -406,6 +406,16 @@ config = LLMConfig(provider="gemini/gemini-2.0-flash")
 config = LLMConfig(provider="ollama/qwen2.5:7b")
 ```
 
+## Repository metadata maintenance
+
+Repository descriptions and topics are synchronized by the central
+[`semcod/.github` coordinator](https://github.com/semcod/.github/blob/main/docs/information/org-metadata-sync.md).
+`autogrammar/curllm` is explicitly enrolled in its six-hour schedule, subject to
+GitHub queue delays. For an immediate refresh, use the coordinator's documented
+manual workflow with the full target `autogrammar/curllm`. Credentials stay in
+the coordinator; this repository does not need an `ORG_SYNC_PAT` dispatch trigger.
+The metadata-only route preserves the homepage and Pages configuration.
+
 ## 📚 Documentation
 
 ### Getting Started

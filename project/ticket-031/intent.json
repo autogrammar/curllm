@@ -1,0 +1,97 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-031",
+  "summary": "Adopt the latest wellmanifest/new-project release (fixes squash receipt verification)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-031/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".githooks/**",
+    ".github/workflows/new-project-branch-hygiene.yml",
+    ".github/workflows/new-project-governance.yml",
+    ".governance/**",
+    "AGENTS.md",
+    "project/governance-check.bat",
+    "project/governance-check.sh",
+    "project/new-ticket.sh",
+    "project/readme.sh",
+    "pyproject.toml",
+    "scripts/install-agent-hosts.sh",
+    "wellmanifest_governance.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d1f0cee5ba7c6200f0b99ef6d28876a5616f2e59",
+    "targetBranch": "main",
+    "outcome": "curllm adopts wellmanifest/new-project 0.20.176 through the published Goal adopter, so squash terminal receipts verify when only the generated project/TICKETS.md index differs, and deletion-only changes count as material.",
+    "nonGoals": [
+      "No application, test or packaging change other than the [tool.wellmanifest] pin.",
+      "Workstream ownership in .governance/manifest.json is unchanged."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Apply `goal governance adopt --latest --upgrade` (immutable release fbb3607d) and keep its managed output unedited.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".governance/**",
+            ".githooks/**",
+            ".github/workflows/new-project-governance.yml",
+            ".github/workflows/new-project-branch-hygiene.yml",
+            "AGENTS.md",
+            "project/**",
+            "pyproject.toml",
+            "scripts/install-agent-hosts.sh",
+            "wellmanifest_governance.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the adoption commit; the previous 0.20.92 lock and managed files are restored."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh",
+          "goal governance adopt --latest --check"
+        ],
+        "evidence": "project/ticket-031/README.md"
+      }
+    ],
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": "fcbb13e0ae04c688d825d5a87e2d2721dfab483d",
+      "toRevision": "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
+    }
+  }
+}

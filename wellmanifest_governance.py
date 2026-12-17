@@ -84,6 +84,79 @@ def _github_event_base(root: Path) -> str | None:
     return None
 
 
+_BRANCH_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")
+
+
+def _github_event_default_branch() -> str | None:
+    event_path = os.environ.get("GITHUB_EVENT_PATH", "").strip()
+    if not event_path:
+        return None
+    try:
+        event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        branch = event["repository"]["default_branch"]
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
+        return None
+    return branch if isinstance(branch, str) else None
+
+
+def _target_branches() -> list[str]:
+    branches: list[str] = []
+    for branch in (
+        os.environ.get("GITHUB_BASE_REF", "").strip(),
+        _github_event_default_branch(),
+        "main",
+    ):
+        if (
+            branch
+            and _BRANCH_NAME.fullmatch(branch) is not None
+            and ".." not in branch
+            and not branch.endswith((".lock", "/"))
+            and branch not in branches
+        ):
+            branches.append(branch)
+    return branches
+
+
+def _upstream_merge_base(root: Path, branches: list[str]) -> str | None:
+    for branch in branches:
+        candidate = f"origin/{branch}"
+        if _git(root, "rev-parse", "--verify", f"{candidate}^{{commit}}") is None:
+            continue
+        merge_base = _git(root, "merge-base", "HEAD", candidate)
+        if merge_base:
+            return merge_base
+    return None
+
+
+def _fetch_ci_target_branches(root: Path, branches: list[str]) -> bool:
+    """Fetch target branches in CI checkouts that carry only the pushed ref.
+
+    Push-triggered CI runs check out one shallow ref with no pull-request
+    base, so no merge base is computable. Only in CI, and only from the
+    configured origin, fetch the target branches and the missing history.
+    """
+    if os.environ.get("CI", "").strip().lower() not in {"1", "true", "yes"}:
+        return False
+    if _git(root, "remote", "get-url", "origin") is None:
+        return False
+    command = ["fetch", "--no-tags", "--quiet"]
+    if _git(root, "rev-parse", "--is-shallow-repository") == "true":
+        command.append("--unshallow")
+    command.append("origin")
+    command.extend(f"+refs/heads/{branch}:refs/remotes/origin/{branch}" for branch in branches)
+    if _git(root, *command) is not None:
+        return True
+    # A missing optional branch fails the combined fetch; retry one by one.
+    fetched = False
+    for branch in branches:
+        single = ["fetch", "--no-tags", "--quiet"]
+        if _git(root, "rev-parse", "--is-shallow-repository") == "true":
+            single.append("--unshallow")
+        single.extend(("origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"))
+        fetched = _git(root, *single) is not None or fetched
+    return fetched
+
+
 def _resolve_base(root: Path) -> str:
     explicit = os.environ.get("WELLMANIFEST_BASE_SHA", "").strip()
     if explicit and _git(root, "cat-file", "-e", f"{explicit}^{{commit}}") is not None:
@@ -93,15 +166,12 @@ def _resolve_base(root: Path) -> str:
     if github_event_base:
         return github_event_base
 
-    candidates: list[str] = []
-    github_base = os.environ.get("GITHUB_BASE_REF", "").strip()
-    if github_base:
-        candidates.append(f"origin/{github_base}")
-    candidates.append("origin/main")
-    for candidate in candidates:
-        if _git(root, "rev-parse", "--verify", f"{candidate}^{{commit}}") is None:
-            continue
-        merge_base = _git(root, "merge-base", "HEAD", candidate)
+    branches = _target_branches()
+    merge_base = _upstream_merge_base(root, branches)
+    if merge_base:
+        return merge_base
+    if _fetch_ci_target_branches(root, branches):
+        merge_base = _upstream_merge_base(root, branches)
         if merge_base:
             return merge_base
 
@@ -126,7 +196,7 @@ def _changed_paths(root: Path, base: str) -> list[str]:
     return sorted(paths)
 
 
-def pytest_sessionstart(session: object) -> None:
+def _run_governance_gate(session: object) -> None:
     """Run repository governance once before pytest executes product tests."""
     config = getattr(session, "config", None)
     options = getattr(config, "option", None)
@@ -136,9 +206,9 @@ def pytest_sessionstart(session: object) -> None:
     root = Path(str(rootpath)).resolve()
     gate_sh = root / "project" / "governance-check.sh"
     gate_bat = root / "project" / "governance-check.bat"
-    if not gate_sh.is_file() and not gate_bat.is_file():
+    if not gate_sh.is_file() and not (sys.platform.startswith("win") and gate_bat.is_file()):
         raise GovernanceGateError(
-            "GOV-PACKAGING-003: managed governance gate is missing"
+            "GOV-PACKAGING-003: managed governance gate for this platform is missing"
         )
     if os.environ.get("WELLMANIFEST_GOVERNANCE_ACTIVE") == "1":
         raise GovernanceGateError("GOV-PACKAGING-003: recursive gate invocation")
@@ -173,3 +243,13 @@ def pytest_sessionstart(session: object) -> None:
         raise GovernanceGateError(
             f"GOV-PACKAGING-003: governance gate failed with exit code {result.returncode}"
         )
+
+
+def pytest_sessionstart(session: object) -> None:
+    """Run the gate and report a rejection as a structured pytest exit."""
+    try:
+        _run_governance_gate(session)
+    except GovernanceGateError as error:
+        import pytest
+
+        pytest.exit(str(error), returncode=pytest.ExitCode.TESTS_FAILED)

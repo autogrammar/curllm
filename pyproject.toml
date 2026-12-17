@@ -116,6 +116,6 @@ dev = [
 ]
 
 [tool.wellmanifest]
-standard = "0.20.92"
-revision = "fcbb13e0ae04c688d825d5a87e2d2721dfab483d"
+standard = "0.20.176"
+revision = "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
 gate = "project/governance-check.sh"

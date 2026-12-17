@@ -25,7 +25,7 @@
   "conflictsWith": [],
   "integrationTicket": null,
   "delivery": {
-    "acceptedBaseSha": "4b3913f802ce7a06daf31d87ebc1cdf888b0c5fe",
+    "acceptedBaseSha": "6120e6bd876d92143c37c98c97b336d6553a3f6e",
     "targetBranch": "main",
     "outcome": "The curllm CLI recognises only the real curllm API, defaults to the server port 8020, and exits non-zero on HTTP errors, non-JSON bodies and error envelopes (issue #19).",
     "nonGoals": [

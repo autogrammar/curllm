@@ -50,7 +50,10 @@
           "forms/**",
           "pricing/**",
           "bql/**",
-          "curllm_logs/**"
+          "curllm_logs/**",
+          "curllm",
+          "curllm-smart",
+          "Makefile"
         ]
       },
       "governance": {

@@ -1,5 +1,8 @@
 from typing import Any, Dict, List, Optional
 from ._simple_parse import _simple_parse
+import logging
+
+logger = logging.getLogger(__name__)
 
 async def _extract_values_with_llm(instruction: str, llm) -> Dict[str, str]:
     """

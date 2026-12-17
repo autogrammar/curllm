@@ -4,6 +4,9 @@ from curllm_core.llm_dsl import AtomicFunctions
 
 from .extraction_request import ExtractionRequest
 from .extraction_result import ExtractionResult
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMExtractor:
     """

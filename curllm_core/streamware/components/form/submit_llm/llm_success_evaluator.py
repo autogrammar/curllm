@@ -1,4 +1,7 @@
 from typing import Dict, Any, Optional, List
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class LLMSuccessEvaluator:

@@ -1,6 +1,9 @@
 import logging
 from typing import Dict, Any, Optional, List
 
+from .llm_submit_detector import LLMSubmitDetector
+from .llm_success_evaluator import LLMSuccessEvaluator
+
 
 async def submit_form_llm(
     page,
@@ -20,7 +23,7 @@ async def submit_form_llm(
     Returns:
         {success: bool, button: dict, evaluation: dict}
     """
-    from .submit import capture_page_state
+    from ..submit import capture_page_state
     
     detector = LLMSubmitDetector(llm)
     evaluator = LLMSuccessEvaluator(llm)

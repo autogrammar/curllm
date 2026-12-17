@@ -2,6 +2,9 @@ import json
 from typing import Any, Dict, List, Optional
 
 from .extract_strategic_context import extract_strategic_context
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMHierarchicalPlanner:
     """

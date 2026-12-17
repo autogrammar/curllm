@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from curllm_core.llm_dsl import AtomicFunctions
 
 from .form_result import FormResult
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMFormOrchestrator:
     """

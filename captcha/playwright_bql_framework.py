@@ -506,34 +506,17 @@ def select_llm_caller() -> Any:
     return call_llm_ollama
 
 
-def _parse_actions_from_llm(llm_out: Any) -> List[Dict[str, Any]]:
-    """Robustly parse a JSON array of action dicts from an LLM output string or list.
-    - Accepts list directly
-    - For strings, strips code-fences and scans for a balanced top-level JSON array
-    """
-    if isinstance(llm_out, list):
-        return llm_out
-    if not isinstance(llm_out, str):
-        # last resort
-        return []
+def _strip_code_fences(text: str) -> str:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else text
+        if text.rstrip().endswith("```"):
+            text = text.rsplit("```", 1)[0]
+    return text.strip()
 
-    def _strip_fences(s: str) -> str:
-        s = s.strip()
-        if s.startswith("```"):
-            s = s.split("\n", 1)[1] if "\n" in s else s
-            if s.rstrip().endswith("```"):
-                s = s.rsplit("```", 1)[0]
-        return s.strip()
 
-    raw = _strip_fences(llm_out)
-    # direct parse
-    try:
-        arr = json.loads(raw)
-        if isinstance(arr, list):
-            return arr
-    except Exception:
-        pass
-    # scan for a balanced array ignoring brackets in strings
+def _top_level_array_slices(raw: str):
+    """Yield each balanced top-level ``[...]`` slice, ignoring brackets inside JSON strings."""
     start = -1
     depth = 0
     in_str = False
@@ -542,32 +525,48 @@ def _parse_actions_from_llm(llm_out: Any) -> List[Dict[str, Any]]:
         if in_str:
             if esc:
                 esc = False
-            elif ch == '\\':
+            elif ch == "\\":
                 esc = True
             elif ch == '"':
                 in_str = False
-            continue
-        else:
-            if ch == '"':
-                in_str = True
-                continue
-            if ch == '[':
-                if depth == 0:
-                    start = i
-                depth += 1
-                continue
-            if ch == ']' and depth > 0:
-                depth -= 1
-                if depth == 0 and start != -1:
-                    sl = raw[start : i + 1]
-                    try:
-                        arr = json.loads(sl)
-                        if isinstance(arr, list):
-                            return arr
-                    except Exception:
-                        pass
-                    start = -1
-    # nothing parsed
+        elif ch == '"':
+            in_str = True
+        elif ch == "[":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "]" and depth > 0:
+            depth -= 1
+            if depth == 0 and start != -1:
+                yield raw[start : i + 1]
+                start = -1
+
+
+def _load_json_list(text: str) -> Optional[List[Dict[str, Any]]]:
+    try:
+        value = json.loads(text)
+    except Exception:
+        return None
+    return value if isinstance(value, list) else None
+
+
+def _parse_actions_from_llm(llm_out: Any) -> List[Dict[str, Any]]:
+    """Robustly parse a JSON array of action dicts from an LLM output string or list.
+    - Accepts list directly
+    - For strings, strips code-fences and scans for a balanced top-level JSON array
+    """
+    if isinstance(llm_out, list):
+        return llm_out
+    if not isinstance(llm_out, str):
+        return []
+    raw = _strip_code_fences(llm_out)
+    actions = _load_json_list(raw)
+    if actions is not None:
+        return actions
+    for candidate in _top_level_array_slices(raw):
+        actions = _load_json_list(candidate)
+        if actions is not None:
+            return actions
     return []
 
 

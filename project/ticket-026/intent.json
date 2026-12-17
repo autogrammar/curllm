@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-026",
+  "summary": "Reduce _parse_actions_from_llm complexity with characterization tests (STARTER-009)",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-026/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "captcha/playwright_bql_framework.py",
+    "tests/test_bql_action_parsing.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9f3d6317907ba3309a9b06e3ec8ce4c36337e655",
+    "targetBranch": "main",
+    "outcome": "_parse_actions_from_llm drops from cyclomatic complexity 19 to 6 with unchanged behaviour, pinned by characterization tests (STARTER-009).",
+    "nonGoals": [
+      "No change to BQLAgent or the LLM callers.",
+      "No change to the accepted input formats."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Move fence stripping, balanced top-level array scanning (a lazy generator) and JSON list loading into module-level helpers. The parser tries the whole text first, then each balanced array in order, as before.",
+      "components": [
+        {
+          "name": "application",
+          "paths": [
+            "captcha/playwright_bql_framework.py",
+            "tests/test_bql_action_parsing.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit; the characterization tests also pass on the previous implementation."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_bql_action_parsing.py"
+        ],
+        "evidence": "project/ticket-026/README.md"
+      }
+    ]
+  }
+}

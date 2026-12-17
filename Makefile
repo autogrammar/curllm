@@ -220,7 +220,7 @@ docker-clean:
 # Development
 dev:
 	@echo "Starting in development mode..."
-	@CURLLM_DEBUG=true python3 curllm_server.py
+	@CURLLM_DEBUG=true python3 -m curllm_core.server
 
 watch:
 	@echo "🔍 Starting development file watcher..."

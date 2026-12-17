@@ -107,7 +107,7 @@ def create_env_file():
     else:
         # Create a minimal .env file
         default_env = """# Curllm Configuration
-CURLLM_API_HOST=http://localhost:8000
+CURLLM_API_HOST=http://localhost:8020
 CURLLM_OLLAMA_HOST=http://localhost:11434
 CURLLM_MODEL=qwen2.5:7b
 CURLLM_BROWSERLESS=false

@@ -5,6 +5,9 @@ from curllm_core.llm_dsl import AtomicFunctions
 
 from .auth_credentials import AuthCredentials
 from .auth_result import AuthResult
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMAuthOrchestrator:
     """

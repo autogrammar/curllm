@@ -135,7 +135,8 @@
           "projektor.yaml",
           ".projektor/**",
           "project.functions.toon",
-          "project.toon-schema.json"
+          "project.toon-schema.json",
+          ".planfile/**"
         ]
       },
       "infrastructure": {

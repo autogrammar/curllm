@@ -1,0 +1,76 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-028",
+  "summary": "Stop tracking Planfile runtime state and ignore scripts/__pycache__ (STARTER-029)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-028/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".gitignore",
+    ".governance/manifest.json",
+    ".planfile/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4649404d2bf185735f654c77618a65dcab0d6b4a",
+    "targetBranch": "main",
+    "outcome": "Planfile runtime state and scripts/__pycache__ no longer dirty the primary checkout, so ticket updates and helper scripts leave it clean (STARTER-029).",
+    "nonGoals": [
+      "Planfile data is not deleted; the files stay on disk and become ignored.",
+      "The tracked integrations.oql.planfile.yaml stays tracked."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Apply the existing /.planfile/* ignore rule to the three files tracked before it, own .planfile/** in governance, and ignore scripts/**/__pycache__/ after the !scripts/** re-include.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".gitignore",
+            ".governance/manifest.json",
+            ".planfile/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "git add -f the three .planfile files and revert the .gitignore and ownership lines."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-028/README.md"
+      }
+    ]
+  }
+}

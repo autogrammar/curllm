@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "Fix undefined names and the broken submit import in curllm_core (STARTER-032)",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "curllm_core/extraction/extractor_llm/llm_extractor.py",
+    "curllm_core/form_fill_llm/_extract_values_with_llm.py",
+    "curllm_core/hierarchical/planner_llm/llm_hierarchical_planner.py",
+    "curllm_core/orchestrators/auth_llm/llm_auth_orchestrator.py",
+    "curllm_core/orchestrators/ecommerce_llm/llme_commerce_orchestrator.py",
+    "curllm_core/orchestrators/form_llm/llm_form_orchestrator.py",
+    "curllm_core/orchestrators/social_llm/llm_social_orchestrator.py",
+    "curllm_core/streamware/components/decision_llm/llm_action_planner.py",
+    "curllm_core/streamware/components/decision_llm/llm_field_analyzer.py",
+    "curllm_core/streamware/components/extraction/extractor.py",
+    "curllm_core/streamware/components/form/submit_llm/llm_submit_detector.py",
+    "curllm_core/streamware/components/form/submit_llm/llm_success_evaluator.py",
+    "curllm_core/streamware/components/form/submit_llm/submit_form_llm.py",
+    "tests/test_undefined_names.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0ff40821ea9444672164f5e24be1c61ded95b298",
+    "targetBranch": "main",
+    "outcome": "No curllm_core module uses an undefined name (ruff F821 clean outside the shadowed legacy form_fill.py), and submit_form_llm() runs end to end (STARTER-032).",
+    "nonGoals": [
+      "Unused-import (F401) cleanup.",
+      "curllm_core/form_fill.py, which the form_fill/ package shadows, is left as it is."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add the missing module-level imports (logging logger, re, sibling detector/evaluator classes) and correct the relative import of capture_page_state; no behaviour is redesigned.",
+      "components": [
+        {
+          "name": "application",
+          "paths": [
+            "curllm_core/extraction/extractor_llm/llm_extractor.py",
+            "curllm_core/form_fill_llm/_extract_values_with_llm.py",
+            "curllm_core/hierarchical/planner_llm/llm_hierarchical_planner.py",
+            "curllm_core/orchestrators/auth_llm/llm_auth_orchestrator.py",
+            "curllm_core/orchestrators/ecommerce_llm/llme_commerce_orchestrator.py",
+            "curllm_core/orchestrators/form_llm/llm_form_orchestrator.py",
+            "curllm_core/orchestrators/social_llm/llm_social_orchestrator.py",
+            "curllm_core/streamware/components/decision_llm/llm_action_planner.py",
+            "curllm_core/streamware/components/decision_llm/llm_field_analyzer.py",
+            "curllm_core/streamware/components/extraction/extractor.py",
+            "curllm_core/streamware/components/form/submit_llm/llm_submit_detector.py",
+            "curllm_core/streamware/components/form/submit_llm/llm_success_evaluator.py",
+            "curllm_core/streamware/components/form/submit_llm/submit_form_llm.py",
+            "tests/test_undefined_names.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit; the modules return to raising NameError on those paths."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q tests/test_undefined_names.py"
+        ],
+        "evidence": "project/ticket-032/README.md"
+      }
+    ]
+  }
+}

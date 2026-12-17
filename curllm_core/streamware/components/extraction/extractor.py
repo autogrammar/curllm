@@ -10,6 +10,7 @@ For new code, use:
 import warnings
 from typing import Dict, Any, Optional, List
 import json
+import re
 
 try:
     from curllm_core.streamware.llm_client import get_llm

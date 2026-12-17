@@ -6,6 +6,9 @@ from curllm_core.llm_dsl import AtomicFunctions
 from .checkout_step import CheckoutStep
 from .shopping_intent import ShoppingIntent
 from .shopping_result import ShoppingResult
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMECommerceOrchestrator:
     """

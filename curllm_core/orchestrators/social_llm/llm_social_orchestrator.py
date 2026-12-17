@@ -4,6 +4,9 @@ from curllm_core.llm_dsl import DSLExecutor, AtomicFunctions
 from .social_platform import SocialPlatform
 from .social_intent import SocialIntent
 from .social_result import SocialResult
+import logging
+
+logger = logging.getLogger(__name__)
 
 class LLMSocialOrchestrator:
     """

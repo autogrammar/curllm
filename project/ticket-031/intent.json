@@ -33,7 +33,7 @@
   "conflictsWith": [],
   "integrationTicket": null,
   "delivery": {
-    "acceptedBaseSha": "0ff40821ea9444672164f5e24be1c61ded95b298",
+    "acceptedBaseSha": "d1f0cee5ba7c6200f0b99ef6d28876a5616f2e59",
     "targetBranch": "main",
     "outcome": "curllm adopts wellmanifest/new-project 0.20.176 through the published Goal adopter, so squash terminal receipts verify when only the generated project/TICKETS.md index differs, and deletion-only changes count as material.",
     "nonGoals": [

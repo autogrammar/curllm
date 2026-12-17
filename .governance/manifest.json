@@ -53,7 +53,8 @@
           "curllm_logs/**",
           "curllm",
           "curllm-smart",
-          "Makefile"
+          "Makefile",
+          "captcha/**"
         ]
       },
       "governance": {

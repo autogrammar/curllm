@@ -12,7 +12,6 @@ Analyzes:
 import os
 import re
 import ast
-import sys
 from pathlib import Path
 from collections import defaultdict
 from typing import Dict, List, Set, Tuple
@@ -200,81 +199,89 @@ def suggest_refactoring(filepath: Path, logging_counts: Dict[str, int], size: Di
     return suggestions
 
 
-def main():
+def _print_banner():
     print(f"\n{BOLD}{BLUE}{'='*60}{RESET}")
     print(f"{BOLD}{BLUE}  curllm Dependency Analyzer{RESET}")
     print(f"{BOLD}{BLUE}{'='*60}{RESET}\n")
-    
-    base_dir = Path(__file__).parent.parent
-    
-    # Analyze curllm_core
-    print(f"{BOLD}📦 Analyzing curllm_core...{RESET}\n")
-    
-    core_dir = base_dir / 'curllm_core'
-    core_files = find_python_files(core_dir)
-    
-    # Collect statistics
+
+
+def _collect_core_stats(core_files: List[Path], base_dir: Path):
+    """Return external imports, logging candidates and large files of curllm_core."""
     all_external_imports = set()
     logging_candidates = []
     large_files = []
-    
+
     for filepath in sorted(core_files):
         rel_path = filepath.relative_to(base_dir)
-        local_imports, external_imports = extract_imports(filepath)
+        _local_imports, external_imports = extract_imports(filepath)
         all_external_imports.update(external_imports)
-        
+
         logging_counts = find_logging_code(filepath)
         size = analyze_module_size(filepath)
         suggestions = suggest_refactoring(filepath, logging_counts, size)
-        
+
         if suggestions or logging_counts['log_file_ops'] > 0 or logging_counts['screenshot_code'] > 0:
             logging_candidates.append((rel_path, logging_counts, size, suggestions))
-        
+
         if size['lines'] > 300:
             large_files.append((rel_path, size))
-    
-    # Print external dependencies
+
+    return all_external_imports, logging_candidates, large_files
+
+
+def _print_external_dependencies(all_external_imports: Set[str]):
     print(f"{BOLD}📚 External Dependencies:{RESET}")
     for dep in sorted(all_external_imports):
         print(f"  - {dep}")
-    
-    # Print logging candidates
+
+
+_PATTERN_LABELS = (
+    ('log_file_ops', "Log file ops"),
+    ('screenshot_code', "Screenshot code"),
+    ('markdown_gen', "Markdown gen"),
+)
+
+
+def _print_logging_candidate(rel_path, counts, size, suggestions):
+    print(f"  {BLUE}{rel_path}{RESET}")
+    print(f"    Lines: {size['lines']}, Functions: {size['functions']}")
+    for key, label in _PATTERN_LABELS:
+        if counts[key] > 0:
+            print(f"    {YELLOW}{label}: {counts[key]}{RESET}")
+    for sug in suggestions:
+        print(f"    {GREEN}→ {sug}{RESET}")
+    print()
+
+
+def _print_logging_candidates(logging_candidates):
     print(f"\n{BOLD}📝 Files with Logging/Screenshot code (candidates for curllm_logs):{RESET}\n")
-    
     for rel_path, counts, size, suggestions in logging_candidates:
-        print(f"  {BLUE}{rel_path}{RESET}")
-        print(f"    Lines: {size['lines']}, Functions: {size['functions']}")
-        if counts['log_file_ops'] > 0:
-            print(f"    {YELLOW}Log file ops: {counts['log_file_ops']}{RESET}")
-        if counts['screenshot_code'] > 0:
-            print(f"    {YELLOW}Screenshot code: {counts['screenshot_code']}{RESET}")
-        if counts['markdown_gen'] > 0:
-            print(f"    {YELLOW}Markdown gen: {counts['markdown_gen']}{RESET}")
-        for sug in suggestions:
-            print(f"    {GREEN}→ {sug}{RESET}")
-        print()
-    
-    # Print large files
+        _print_logging_candidate(rel_path, counts, size, suggestions)
+
+
+def _print_large_files(large_files):
     print(f"\n{BOLD}📊 Large Files (>300 lines):{RESET}\n")
     for rel_path, size in sorted(large_files, key=lambda x: x[1]['lines'], reverse=True):
         print(f"  {rel_path}: {size['lines']} lines, {size['functions']} functions")
-    
-    # Build and analyze dependency graph
+
+
+def _print_dependency_analysis(core_files: List[Path], base_dir: Path):
     print(f"\n{BOLD}🔗 Dependency Analysis:{RESET}\n")
-    
+
     graph = build_dependency_graph(core_files, base_dir)
     cycles = find_circular_deps(graph)
-    
+
     if cycles:
         print(f"  {RED}⚠️  Circular dependencies found:{RESET}")
         for cycle in cycles[:5]:  # Show max 5
             print(f"    {' → '.join(cycle)}")
     else:
         print(f"  {GREEN}✅ No circular dependencies found{RESET}")
-    
-    # Analyze curllm_logs
+
+
+def _print_logs_package(base_dir: Path):
     print(f"\n{BOLD}📦 Analyzing curllm_logs...{RESET}\n")
-    
+
     logs_dir = base_dir / 'curllm_logs'
     if logs_dir.exists():
         logs_files = find_python_files(logs_dir)
@@ -282,30 +289,48 @@ def main():
         for filepath in sorted(logs_files):
             size = analyze_module_size(filepath)
             print(f"    {filepath.name}: {size['lines']} lines, {size['functions']} functions")
-    
-    # Summary and recommendations
+
+
+def _print_recommendations():
     print(f"\n{BOLD}{'='*60}{RESET}")
     print(f"{BOLD}📋 Summary & Recommendations:{RESET}")
     print(f"{'='*60}\n")
-    
+
     print(f"{BOLD}Files to potentially move to curllm_logs:{RESET}")
     print("  1. curllm_core/screenshots.py → curllm_logs/screenshots.py (already done)")
     print("  2. curllm_core/logger.py → curllm_logs/logger.py")
     print("  3. curllm_core/config_logger.py → curllm_logs/config_logger.py")
     print("  4. Log-related functions from orchestrator.py")
     print("  5. Log-related functions from server.py")
-    
+
     print(f"\n{BOLD}Additional refactoring suggestions:{RESET}")
     print("  • Create curllm_logs.RunLogger for unified run logging")
     print("  • Move all markdown report generation to curllm_logs")
     print("  • Add HTML report export to curllm_logs")
     print("  • Unify screenshot management across all modules")
-    
+
     print(f"\n{BOLD}README.md updates needed:{RESET}")
     print("  • Document orchestrator natural language commands")
     print("  • Add curllm_logs package documentation")
     print("  • Document log file formats and locations")
-    
+
+
+def main():
+    _print_banner()
+
+    base_dir = Path(__file__).parent.parent
+
+    print(f"{BOLD}📦 Analyzing curllm_core...{RESET}\n")
+    core_files = find_python_files(base_dir / 'curllm_core')
+    all_external_imports, logging_candidates, large_files = _collect_core_stats(core_files, base_dir)
+
+    _print_external_dependencies(all_external_imports)
+    _print_logging_candidates(logging_candidates)
+    _print_large_files(large_files)
+    _print_dependency_analysis(core_files, base_dir)
+    _print_logs_package(base_dir)
+    _print_recommendations()
+
     print(f"\n{GREEN}Analysis complete!{RESET}\n")
 
 

@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-024",
+  "summary": "Fail honestly when the curllm API is missing or returns an error (issue 19)",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-024/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "Makefile",
+    "curllm",
+    "curllm_core/cli/setup.py",
+    "tests/test_cli_api_errors.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4b3913f802ce7a06daf31d87ebc1cdf888b0c5fe",
+    "targetBranch": "main",
+    "outcome": "The curllm CLI recognises only the real curllm API, defaults to the server port 8020, and exits non-zero on HTTP errors, non-JSON bodies and error envelopes (issue #19).",
+    "nonGoals": [
+      "No systemd unit or service activation on this host.",
+      "No change to the Python server or its routes.",
+      "Repairing the curllm-autonomy episode is an operational step after deployment."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Identify the API by its /health body (HTTP 2xx, status healthy, ollama_host). Capture the /api/execute HTTP status and treat non-2xx, non-JSON or detail/error envelopes as failures. Align the CLI and .env template default with the server default port 8020, and point make dev at python -m curllm_core.server.",
+      "components": [
+        {
+          "name": "application",
+          "paths": [
+            "curllm",
+            "Makefile",
+            "curllm_core/cli/setup.py",
+            "tests/test_cli_api_errors.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "curllm CLI exit status is 1 for HTTP errors and error envelopes (previously 0)."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit; callers then see the previous exit-0 behaviour."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_cli_api_errors.py tests/test_api_server_probe.py tests/test_health.py tests/test_cli_commands.py",
+          "bash -n curllm"
+        ],
+        "evidence": "project/ticket-024/README.md"
+      }
+    ]
+  }
+}

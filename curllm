@@ -13,14 +13,15 @@ if [ -f ".env" ]; then
 fi
 
 # Default configuration
-CURLLM_API_HOST="${CURLLM_API_HOST:-http://localhost:8000}"
+CURLLM_API_DEFAULT_PORT=8020
+CURLLM_API_HOST="${CURLLM_API_HOST:-http://localhost:${CURLLM_API_DEFAULT_PORT}}"
 CURLLM_OLLAMA_HOST="${CURLLM_OLLAMA_HOST:-http://localhost:11434}"
 CURLLM_MODEL="${CURLLM_MODEL:-qwen2.5:7b}"
 CURLLM_BROWSERLESS="${CURLLM_BROWSERLESS:-false}"
 CURLLM_DEBUG="${CURLLM_DEBUG:-false}"
 CURLLM_AUTO_RESTART_OLD_MODEL="${CURLLM_AUTO_RESTART_OLD_MODEL:-false}"
 
-if [[ "$CURLLM_API_HOST" == "http://localhost:8000" ]] && [ -f /tmp/curllm_api_port ]; then
+if [[ "$CURLLM_API_HOST" == "http://localhost:${CURLLM_API_DEFAULT_PORT}" ]] && [ -f /tmp/curllm_api_port ]; then
     CURLLM_API_HOST="http://localhost:$(cat /tmp/curllm_api_port)"
 fi
 if [[ "$CURLLM_OLLAMA_HOST" == "http://localhost:11434" ]] && [ -f /tmp/ollama_port ]; then
@@ -136,6 +137,14 @@ EOF
 }
 
 # Function to check if services are running
+# Return 0 only when BASE_URL/health is a curllm API: HTTP 2xx with the
+# curllm health body. Any other service on the port (issue #19) fails.
+curllm_api_healthy() {
+    local base="$1"
+    curl -fsS --max-time 5 "${base}/health" 2>/dev/null \
+        | jq -e '.status == "healthy" and has("ollama_host")' > /dev/null 2>&1
+}
+
 check_services() {
     local all_good=true
     
@@ -172,14 +181,14 @@ check_services() {
     # Check API server (with fallback to detected port)
     local API_OK=false
     dbg "Checking API at ${CURLLM_API_HOST}/health"
-    if curl -s "${CURLLM_API_HOST}/health" > /dev/null 2>&1; then
+    if curllm_api_healthy "${CURLLM_API_HOST}"; then
         API_OK=true
     else
         dbg "Primary API check failed. Trying fallback from /tmp/curllm_api_port"
         if [ -f /tmp/curllm_api_port ]; then
             local ap=$(cat /tmp/curllm_api_port)
             dbg "Probing http://localhost:${ap}/health"
-            if curl -s "http://localhost:${ap}/health" > /dev/null 2>&1; then
+            if curllm_api_healthy "http://localhost:${ap}"; then
                 CURLLM_API_HOST="http://localhost:${ap}"
                 [ -f .env ] || touch .env
                 if grep -q '^CURLLM_API_PORT=' .env; then sed -i "s/^CURLLM_API_PORT=.*/CURLLM_API_PORT=${ap}/" .env; else echo "CURLLM_API_PORT=${ap}" >> .env; fi
@@ -223,7 +232,7 @@ start_services() {
     if [ -f /tmp/curllm_api_port ]; then
         ap=$(cat /tmp/curllm_api_port)
         dbg "Probing existing API at http://localhost:${ap}/health"
-        if [ -n "$ap" ] && curl -s "http://localhost:${ap}/health" > /dev/null 2>&1; then
+        if [ -n "$ap" ] && curllm_api_healthy "http://localhost:${ap}"; then
             PORT=$ap
             SKIP_API_START=true
             dbg "Detected running API at port ${PORT}; will not start a new instance"
@@ -231,7 +240,7 @@ start_services() {
     fi
     # If no running API was detected, choose a free port (starting from .env or default)
     if [ "$SKIP_API_START" = false ]; then
-        PORT=${CURLLM_API_PORT:-$(if [ -f /tmp/curllm_api_port ]; then cat /tmp/curllm_api_port; else echo 8000; fi)}
+        PORT=${CURLLM_API_PORT:-$(if [ -f /tmp/curllm_api_port ]; then cat /tmp/curllm_api_port; else echo "${CURLLM_API_DEFAULT_PORT}"; fi)}
         INIT_PORT=$PORT
         while ss -ltn | grep -q ":${PORT}\b"; do PORT=$((PORT+1)); done
         if [ "$PORT" != "$INIT_PORT" ]; then dbg "API port ${INIT_PORT} busy; selected ${PORT}"; fi
@@ -331,7 +340,7 @@ start_services() {
     fi
     
     # Start API server (only if not already running)
-    if [ "$SKIP_API_START" = false ] && ! curl -s "http://localhost:${PORT}/health" > /dev/null 2>&1; then
+    if [ "$SKIP_API_START" = false ] && ! curllm_api_healthy "http://localhost:${PORT}"; then
         echo "Starting curllm API server..."
         # Use new curllm_core.server entrypoint directly
         CURLLM_API_PORT=${PORT} CURLLM_OLLAMA_HOST="http://localhost:${OPORT}" CURLLM_DEBUG=false python3 -m curllm_core.server > /tmp/curllm.log 2>&1 &
@@ -1106,14 +1115,18 @@ EOF
     fi
     
     # Make API request
-    RESPONSE=$(curl -s -X POST \
+    RESPONSE_FILE=$(mktemp)
+    HTTP_STATUS=$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' -X POST \
         "${CURLLM_API_HOST}/api/execute" \
         -H "Content-Type: application/json" \
         -d "$PAYLOAD")
-    
+    CURL_STATUS=$?
+    RESPONSE=$(cat "$RESPONSE_FILE")
+    rm -f "$RESPONSE_FILE"
+
     # Check for errors
-    if [ $? -ne 0 ]; then
-        echo -e "${RED}Error: Failed to connect to curllm API${NC}"
+    if [ $CURL_STATUS -ne 0 ]; then
+        echo -e "${RED}Error: Failed to connect to curllm API${NC}" 1>&2
         exit 1
     fi
     
@@ -1155,7 +1168,19 @@ EOF
 
     # Detect server error and skip export
     # Check for .success == false OR .error OR .result.error (navigation errors)
-    if printf '%s' "$RESPONSE" | jq -e '(.success == false) or (.error != null) or (.result.error != null)' >/dev/null 2>&1; then
+    # An HTTP error status, a non-JSON body or an error envelope ({"detail": ...}
+    # from a foreign service, issue #19) is a failure, never a result.
+    RESPONSE_FAILED=false
+    if [[ ! "$HTTP_STATUS" =~ ^2[0-9][0-9]$ ]]; then
+        RESPONSE_FAILED=true
+        { echo -e "${RED}curllm API returned HTTP ${HTTP_STATUS} from ${CURLLM_API_HOST}/api/execute.${NC}"; } 1>&2
+    elif ! printf '%s' "$RESPONSE" | jq -e 'type == "object"' >/dev/null 2>&1; then
+        RESPONSE_FAILED=true
+        { echo -e "${RED}curllm API returned a non-JSON response.${NC}"; } 1>&2
+    elif printf '%s' "$RESPONSE" | jq -e '(.success == false) or (.error != null) or (.result.error? != null) or (.detail != null)' >/dev/null 2>&1; then
+        RESPONSE_FAILED=true
+    fi
+    if [ "$RESPONSE_FAILED" = true ]; then
         { echo -e "${RED}Server returned an error; skipping formatted export.${NC}"; } 1>&2
         if [ -n "$OUTPUT_FILE" ]; then
             # Still try to export in requested format if possible

@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-027",
+  "summary": "Map the remaining unowned tracked paths to workstreams (STARTER-028)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-027/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/manifest.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fc8bd5a3262bec68f7b1280ca43bcdaad6779d69",
+    "targetBranch": "main",
+    "outcome": "Every tracked file except the Planfile runtime state (STARTER-029) has an owning workstream, so work-start admission no longer rejects edits to them (STARTER-028).",
+    "nonGoals": [
+      "No file is deleted or untracked; removing generated artefacts is left to the owner.",
+      ".planfile runtime state is handled by STARTER-029.",
+      "The existing double ownership of Dockerfile* and pyproject.toml is unchanged."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Map code, examples, extension, flows and launch scripts (and current generated artefacts) to application, monitoring to infrastructure, requirements.txt to integration, and licence, planning notes and tool configuration to governance.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".governance/manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ownership entries and rerun project/governance-check.sh."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-027/README.md"
+      }
+    ]
+  }
+}
